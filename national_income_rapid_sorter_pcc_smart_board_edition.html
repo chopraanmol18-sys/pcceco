@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>National Income Rapid Sorter — Paul Coaching Centres (PCC)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js for instant Smart-Board QR (Live Classroom Sync uses 100% HTTPS Cloud Pub/Sub — works on all mobile networks & Wi-Fi) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    /* Clean, ultra-legible typography for 16:9 classroom smart boards */
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #050417;
+      color: #ffffff;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(to right, #fef08a, #f59e0b, #fde047);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Bucket Button Tactile Depth & Animations */
+    .bucket-btn {
+      transition: transform 0.14s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+    }
+    .bucket-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+    }
+    .bucket-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-9px); }
+      40%, 80% { transform: translateX(9px); }
+    }
+    .animate-shake {
+      animation: shakeCard 0.4s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090624; }
+    ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#050417] via-[#0f0a38] to-[#070521]">
+
+  <!-- ==================== STUDENT PHONE VIEW (SHOWN WHEN JOINING VIA QR / ?join=CODE) ==================== -->
+  <div id="student-phone-app" class="hidden min-h-screen flex flex-col justify-between p-4 max-w-lg mx-auto w-full">
+    <!-- Student Header -->
+    <header class="bg-[#0b072b] border-2 border-amber-400/70 rounded-2xl p-3.5 flex items-center justify-between shadow-xl">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-slate-950 font-black text-base">
+          PCC
+        </div>
+        <div>
+          <div class="text-sm font-black gold-gradient leading-tight">PCC LIVE CLASS</div>
+          <div id="stu-header-sub" class="text-[11px] font-bold text-indigo-200">National Income Sorter</div>
+        </div>
+      </div>
+      <div id="stu-score-badge" class="hidden bg-emerald-950 border border-emerald-400 px-3 py-1 rounded-xl text-right">
+        <span class="text-[10px] font-bold text-emerald-300 uppercase block">My Score</span>
+        <span id="stu-score-val" class="text-base font-black text-white">0 / 0</span>
+      </div>
+    </header>
+
+    <!-- Step 1: Enter Name & Room Code -->
+    <main id="stu-join-screen" class="my-auto bg-[#110c3d] border-2 border-amber-400 rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="text-center">
+        <div class="text-4xl mb-2">📱</div>
+        <h2 class="text-2xl font-black text-amber-300">Join Live Economics Class</h2>
+        <p class="text-xs font-bold text-indigo-200 mt-1">Enter your name to participate on your phone</p>
+      </div>
+
+      <form onsubmit="connectStudentToRoom(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-black text-indigo-200 uppercase mb-1">Your Full Name *</label>
+          <input id="stu-name-input" type="text" required maxlength="24" placeholder="e.g., Aarav Sharma"
+            class="w-full px-4 py-3 rounded-xl bg-[#080521] border-2 border-indigo-400/60 text-white font-black text-base focus:border-amber-400 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-indigo-200 uppercase mb-1">Classroom Room Code *</label>
+          <input id="stu-room-input" type="text" required maxlength="10" placeholder="e.g., PCC482"
+            class="w-full px-4 py-3 rounded-xl bg-[#080521] border-2 border-indigo-400/60 text-amber-300 font-black text-lg uppercase tracking-widest focus:border-amber-400 outline-none" />
+        </div>
+
+        <p id="stu-connect-status" class="text-xs font-bold text-center text-sky-300 min-h-[18px]"></p>
+
+        <button id="stu-join-btn" type="submit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-green-600 text-slate-950 font-black text-lg shadow-xl active:scale-95 transition">
+          🚀 Join Live Board
+        </button>
+
+        <button id="stu-solo-fallback-btn" type="button" onclick="startStudentOfflinePractice()"
+          class="hidden w-full py-2.5 rounded-xl bg-indigo-800 hover:bg-indigo-700 border border-indigo-400/50 text-white font-black text-sm transition">
+          📲 Practice All 25 Cards on Phone (No Board Sync Needed)
+        </button>
+      </form>
+    </main>
+
+    <!-- Step 2: Live Question & Answer Buttons on Student Phone -->
+    <main id="stu-play-screen" class="hidden flex-1 flex flex-col justify-between gap-3 my-3">
+      <!-- Status Pill -->
+      <div class="bg-[#110c3d] border border-indigo-400/40 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs font-black">
+        <span id="stu-player-tag" class="text-amber-300">👤 Student</span>
+        <span id="stu-q-counter" class="text-indigo-200">Card 1</span>
+      </div>
+
+      <!-- Current Transaction Card -->
+      <div id="stu-card-box" class="bg-gradient-to-b from-[#171152] to-[#0b072b] border-2 border-amber-400/80 rounded-2xl p-4 shadow-xl text-center">
+        <span id="stu-topic-tag" class="inline-block px-3 py-0.5 rounded-full bg-indigo-900 text-indigo-200 font-black text-[10px] uppercase mb-2">
+          Transaction Item
+        </span>
+        <h3 id="stu-statement-text" class="text-lg sm:text-xl font-black text-white leading-snug">
+          Waiting for teacher's card...
+        </h3>
+      </div>
+
+      <!-- Instant Correct / Incorrect Result Card on Phone -->
+      <div id="stu-result-banner" class="hidden rounded-2xl p-4 border-2 shadow-xl animate-pop">
+        <div id="stu-result-headline" class="text-xl font-black uppercase tracking-wide mb-1">
+          ✅ CORRECT!
+        </div>
+        <div id="stu-result-correct-cat" class="text-xs font-black uppercase px-2.5 py-1 rounded bg-black/30 inline-block mb-2">
+          Included in BOTH
+        </div>
+        <p id="stu-result-reason" class="text-sm font-bold text-white leading-relaxed">
+          NCERT explanation appears here.
+        </p>
+      </div>
+
+      <!-- 4 Mobile Touch Answer Buttons -->
+      <div id="stu-buttons-grid" class="grid grid-cols-1 gap-2.5">
+        <button onclick="sendStudentAnswer('BOTH')" id="stu-btn-BOTH"
+          class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-800 border-2 border-emerald-300 text-left flex items-center justify-between shadow-lg active:scale-95 transition">
+          <div>
+            <div class="text-base font-black text-white">✅ Included in BOTH</div>
+            <div class="text-[11px] font-bold text-emerald-100">Domestic & National Income</div>
+          </div>
+          <span class="text-xl font-black text-emerald-200">➔</span>
+        </button>
+
+        <button onclick="sendStudentAnswer('EXCLUDED')" id="stu-btn-EXCLUDED"
+          class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-800 border-2 border-rose-300 text-left flex items-center justify-between shadow-lg active:scale-95 transition">
+          <div>
+            <div class="text-base font-black text-white">🚫 EXCLUDED from Both</div>
+            <div class="text-[11px] font-bold text-rose-100">Not in Domestic or National</div>
+          </div>
+          <span class="text-xl font-black text-rose-200">➔</span>
+        </button>
+
+        <button onclick="sendStudentAnswer('DOMESTIC_ONLY')" id="stu-btn-DOMESTIC_ONLY"
+          class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-700 border-2 border-amber-200 text-left flex items-center justify-between shadow-lg active:scale-95 transition">
+          <div>
+            <div class="text-base font-black text-white">🇮🇳 DOMESTIC Income Only</div>
+            <div class="text-[11px] font-bold text-amber-100">Within Domestic Territory (NDPfc)</div>
+          </div>
+          <span class="text-xl font-black text-amber-100">➔</span>
+        </button>
+
+        <button onclick="sendStudentAnswer('NATIONAL_ONLY')" id="stu-btn-NATIONAL_ONLY"
+          class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-sky-700 border-2 border-sky-200 text-left flex items-center justify-between shadow-lg active:scale-95 transition">
+          <div>
+            <div class="text-base font-black text-white">🌐 NATIONAL Income Only</div>
+            <div class="text-[11px] font-bold text-sky-100">Normal Resident Abroad / NFIA</div>
+          </div>
+          <span class="text-xl font-black text-sky-100">➔</span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="text-center text-[11px] font-bold text-indigo-300 py-1">
+      Paul Coaching Centres • Live Interactive Classroom
+    </footer>
+  </div>
+
+  <!-- ==================== TEACHER SMART-BOARD APP WRAPPER ==================== -->
+  <div id="teacher-board-app" class="min-h-screen flex flex-col justify-between">
+
+  <!-- ==================== TOP SMART-BOARD HEADER BAR ==================== -->
+  <header class="w-full bg-[#0a0726]/95 border-b-2 border-amber-500/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xl z-20">
+    <!-- PCC Branding -->
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg border-2 border-yellow-100 shrink-0">
+        PCC
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-black tracking-wide gold-gradient leading-none">
+          NATIONAL INCOME RAPID SORTER
+        </h1>
+        <p class="text-xs md:text-sm text-indigo-200 font-bold tracking-wider uppercase mt-0.5">
+          Paul Coaching Centres (PCC) • Class 12 Macroeconomics & CUET
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Action Controls -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-live-qr" onclick="openLiveClassroomModal()"
+        class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm md:text-base shadow-lg transition flex items-center gap-1.5 animate-pulse">
+        <span>📱 Live Phone Join (QR)</span>
+        <span id="header-live-students-pill" class="hidden px-2 py-0.5 rounded-full bg-slate-950 text-amber-300 text-xs font-black">0</span>
+      </button>
+
+      <button onclick="openCardManager()"
+        class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-sm md:text-base shadow-lg transition flex items-center gap-1.5">
+        <span>📝 Manage / Add Cards (<span id="header-total-cards">25</span>)</span>
+      </button>
+
+      <button id="sound-toggle-btn" onclick="toggleSound()"
+        class="px-3.5 py-2 rounded-xl bg-indigo-900/90 hover:bg-indigo-800 border border-indigo-400/50 text-sm font-black flex items-center gap-1.5 transition">
+        <span id="sound-icon">🔊</span>
+        <span id="sound-label" class="hidden sm:inline">SFX ON</span>
+      </button>
+
+      <button onclick="toggleFullScreen()"
+        class="px-3.5 py-2 rounded-xl bg-indigo-900/90 hover:bg-indigo-800 border border-indigo-400/50 text-sm font-black transition" title="Toggle Fullscreen">
+        ⛶ Fullscreen
+      </button>
+
+      <button onclick="resetSession()"
+        class="px-3.5 py-2 rounded-xl bg-rose-900/90 hover:bg-rose-800 border border-rose-400/50 text-sm font-black text-rose-100 transition">
+        🔄 Reset Session
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 16:9 WORKSPACE ==================== -->
+  <main class="flex-1 w-full max-w-[1680px] mx-auto px-4 py-3 flex flex-col justify-between gap-3">
+
+    <!-- Sub-Bar: Session Stats, Topic Filter & Teaching/Blitz Mode Toggle -->
+    <section class="bg-[#110c3d]/95 border border-indigo-500/40 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+      
+      <!-- Session Mastery Metrics -->
+      <div class="flex flex-wrap items-center gap-2.5 md:gap-3.5">
+        <div class="bg-[#080521] px-3.5 py-1.5 rounded-xl border border-indigo-400/40">
+          <span class="text-[11px] font-black text-indigo-300 uppercase block">Deck Progress</span>
+          <span id="stat-progress" class="text-lg md:text-xl font-black text-white">1 / 25</span>
+        </div>
+
+        <div class="bg-[#080521] px-3.5 py-1.5 rounded-xl border border-emerald-400/40">
+          <span class="text-[11px] font-black text-indigo-300 uppercase block">Correct / Reviewed</span>
+          <span id="stat-reviewed" class="text-lg md:text-xl font-black text-emerald-400">0 / 0</span>
+        </div>
+
+        <div class="bg-[#080521] px-3.5 py-1.5 rounded-xl border border-sky-400/40">
+          <span class="text-[11px] font-black text-indigo-300 uppercase block">Accuracy</span>
+          <span id="stat-accuracy" class="text-lg md:text-xl font-black text-sky-300">0%</span>
+        </div>
+
+        <div class="bg-[#080521] px-3.5 py-1.5 rounded-xl border border-amber-400/40">
+          <span class="text-[11px] font-black text-indigo-300 uppercase block">Streak 🔥</span>
+          <span id="stat-streak" class="text-lg md:text-xl font-black text-amber-400">0</span>
+        </div>
+
+        <button id="btn-review-mistakes" onclick="startMistakeReview()"
+          class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300 text-white font-black text-xs md:text-sm shadow-md transition">
+          🔁 Review Mistakes (<span id="mistake-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Category Filter & Mode Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5 bg-[#080521] px-3 py-1.5 rounded-xl border border-indigo-400/40">
+          <label for="topic-filter-select" class="text-xs font-black text-amber-300 uppercase">Filter:</label>
+          <select id="topic-filter-select" onchange="changeCategoryFilter(this.value)"
+            class="bg-transparent text-white font-black text-xs md:text-sm outline-none cursor-pointer">
+            <option value="ALL" class="bg-[#0b072b]">All Cards</option>
+            <option value="DOMESTIC_VS_NATIONAL" class="bg-[#0b072b]">Domestic Territory vs. Normal Resident (NFIA)</option>
+            <option value="FACTOR_VS_TRANSFER" class="bg-[#0b072b]">Factor vs. Transfer Income</option>
+            <option value="SECOND_HAND_INTERMEDIATE" class="bg-[#0b072b]">Second-Hand, Intermediate & Final Goods</option>
+            <option value="CUSTOM" class="bg-[#0b072b]">My Custom Cards Only</option>
+          </select>
+        </div>
+
+        <button onclick="shuffleCurrentDeck()"
+          class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-300 font-black text-xs md:text-sm transition">
+          🔀 Shuffle
+        </button>
+
+        <button id="btn-mode-toggle" onclick="toggleBlitzMode()"
+          class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600 border border-indigo-300/50 text-white font-black text-xs md:text-sm shadow transition">
+          🎓 Teaching Mode (Untimed)
+        </button>
+
+        <div id="blitz-timer-pill" class="hidden bg-rose-950 border-2 border-rose-500 px-3.5 py-1 rounded-xl flex items-center gap-2">
+          <span class="text-xs font-black uppercase text-rose-200">Time:</span>
+          <span id="blitz-timer-display" class="text-xl md:text-2xl font-black text-white">60s</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Transaction Flashcard Display -->
+    <section id="flashcard-stage"
+      class="flex-1 flex flex-col items-center justify-center bg-gradient-to-b from-[#171152] to-[#0b072b] border-2 border-amber-400/85 rounded-3xl p-6 md:p-8 shadow-2xl text-center relative transition-all">
+      
+      <!-- Top Card Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+        <span id="card-topic-badge"
+          class="px-4 py-1 rounded-full bg-indigo-900/90 border border-indigo-400/60 text-indigo-200 font-black text-xs md:text-sm uppercase tracking-wider">
+          Domestic Territory vs. Normal Resident
+        </span>
+        <span id="card-custom-badge"
+          class="hidden px-3.5 py-1 rounded-full bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider">
+          ★ Custom Card
+        </span>
+        <span id="card-mistake-badge"
+          class="hidden px-3.5 py-1 rounded-full bg-rose-500 text-white font-black text-xs uppercase tracking-wider">
+          🔁 Mistake Drill
+        </span>
+      </div>
+
+      <!-- Main Statement -->
+      <h2 id="card-statement-text"
+        class="text-2xl sm:text-3xl md:text-[36px] font-black text-white max-w-5xl leading-snug tracking-tight my-1">
+        Brokerage paid on the sale of a second-hand car
+      </h2>
+
+      <!-- End of Round Summary Panel (Shown when deck finishes) -->
+      <div id="round-summary-panel" class="hidden mt-5 w-full max-w-3xl bg-[#090624] border-2 border-amber-400 rounded-2xl p-5 animate-pop">
+        <h3 class="text-xl md:text-2xl font-black text-amber-400 mb-1">🏁 Round Complete!</h3>
+        <p id="round-summary-text" class="text-base md:text-lg font-bold text-indigo-100 mb-4">
+          You scored 20 out of 25 (80% Accuracy).
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="summary-review-mistakes-btn" onclick="startMistakeReview()"
+            class="hidden px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm md:text-base shadow-lg">
+            🔁 Re-Drill Missed Items (<span id="summary-mistake-count">0</span>)
+          </button>
+          <button onclick="resetSession()"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-sm md:text-base shadow-lg">
+            🔄 Start Fresh Round
+          </button>
+        </div>
+      </div>
+
+      <!-- Immediate NCERT Reasoning Banner -->
+      <div id="ncert-feedback-banner"
+        class="hidden mt-5 w-full max-w-5xl rounded-2xl p-4 md:p-5 text-left border-2 shadow-2xl animate-pop">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span id="feedback-verdict-title" class="text-lg md:text-xl font-black uppercase tracking-wide">
+            ✅ CORRECT CLASSIFICATION!
+          </span>
+          <span id="feedback-bucket-pill" class="px-3.5 py-1 rounded-lg bg-black/35 text-xs md:text-sm font-black uppercase tracking-wide">
+            INCLUDED IN BOTH
+          </span>
+        </div>
+        <p id="feedback-ncert-reason" class="text-base md:text-lg font-bold leading-relaxed text-white">
+          NCERT Explanation goes here.
+        </p>
+      </div>
+
+      <!-- Live Student Responses Pill Bar (Visible when students are connected via QR) -->
+      <div id="board-live-poll-bar" class="hidden mt-4 w-full max-w-5xl bg-[#090624]/95 border border-amber-400/60 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-black text-xs">
+            📱 Live Class Responses: <span id="live-response-count">0 / 0</span>
+          </span>
+          <span id="live-room-mini-code" class="text-xs font-black text-amber-300">Room: ---</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-black">
+          <span class="px-2.5 py-1 rounded bg-emerald-900/70 text-emerald-200">✅ Both: <b id="poll-cnt-BOTH">0</b></span>
+          <span class="px-2.5 py-1 rounded bg-rose-900/70 text-rose-200">🚫 Excl: <b id="poll-cnt-EXCLUDED">0</b></span>
+          <span class="px-2.5 py-1 rounded bg-amber-900/70 text-amber-200">🇮🇳 Dom: <b id="poll-cnt-DOMESTIC_ONLY">0</b></span>
+          <span class="px-2.5 py-1 rounded bg-sky-900/70 text-sky-200">🌐 Nat: <b id="poll-cnt-NATIONAL_ONLY">0</b></span>
+          <button onclick="openLiveClassroomModal()" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-black hover:bg-amber-300">
+            🏆 QR & Leaderboard
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Large Color-Coded Classification Touch Buckets -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      
+      <!-- Bucket 1: BOTH -->
+      <button id="bucket-BOTH" onclick="submitClassification('BOTH')"
+        class="bucket-btn rounded-2xl p-4 md:p-5 bg-gradient-to-b from-emerald-600 to-emerald-900 hover:from-emerald-500 hover:to-emerald-800 border-2 border-emerald-300 shadow-xl text-left flex flex-col justify-between relative">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-2xl">✅</span>
+          <span class="px-2.5 py-0.5 rounded-md bg-black/30 text-emerald-100 font-black text-xs">Key: 1</span>
+        </div>
+        <div class="text-lg md:text-xl font-black text-white leading-tight">
+          Included in BOTH
+        </div>
+        <div class="text-xs md:text-sm font-bold text-emerald-100 mt-1">
+          (Domestic Income & National Income)
+        </div>
+      </button>
+
+      <!-- Bucket 2: EXCLUDED -->
+      <button id="bucket-EXCLUDED" onclick="submitClassification('EXCLUDED')"
+        class="bucket-btn rounded-2xl p-4 md:p-5 bg-gradient-to-b from-rose-600 to-rose-900 hover:from-rose-500 hover:to-rose-800 border-2 border-rose-300 shadow-xl text-left flex flex-col justify-between relative">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-2xl">🚫</span>
+          <span class="px-2.5 py-0.5 rounded-md bg-black/30 text-rose-100 font-black text-xs">Key: 2</span>
+        </div>
+        <div class="text-lg md:text-xl font-black text-white leading-tight">
+          EXCLUDED from Both
+        </div>
+        <div class="text-xs md:text-sm font-bold text-rose-100 mt-1">
+          (Not in Domestic or National Income)
+        </div>
+      </button>
+
+      <!-- Bucket 3: DOMESTIC_ONLY -->
+      <button id="bucket-DOMESTIC_ONLY" onclick="submitClassification('DOMESTIC_ONLY')"
+        class="bucket-btn rounded-2xl p-4 md:p-5 bg-gradient-to-b from-amber-500 to-amber-800 hover:from-amber-400 hover:to-amber-700 border-2 border-amber-200 shadow-xl text-left flex flex-col justify-between relative">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-2xl">🇮🇳</span>
+          <span class="px-2.5 py-0.5 rounded-md bg-black/30 text-amber-100 font-black text-xs">Key: 3</span>
+        </div>
+        <div class="text-lg md:text-xl font-black text-white leading-tight">
+          DOMESTIC Income Only
+        </div>
+        <div class="text-xs md:text-sm font-bold text-amber-100 mt-1">
+          (NDPfc • Within Domestic Territory)
+        </div>
+      </button>
+
+      <!-- Bucket 4: NATIONAL_ONLY -->
+      <button id="bucket-NATIONAL_ONLY" onclick="submitClassification('NATIONAL_ONLY')"
+        class="bucket-btn rounded-2xl p-4 md:p-5 bg-gradient-to-b from-sky-500 to-sky-800 hover:from-sky-400 hover:to-sky-700 border-2 border-sky-200 shadow-xl text-left flex flex-col justify-between relative">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-2xl">🌐</span>
+          <span class="px-2.5 py-0.5 rounded-md bg-black/30 text-sky-100 font-black text-xs">Key: 4</span>
+        </div>
+        <div class="text-lg md:text-xl font-black text-white leading-tight">
+          NATIONAL Income Only
+        </div>
+        <div class="text-xs md:text-sm font-bold text-sky-100 mt-1">
+          (NNPfc • Normal Resident Abroad / NFIA)
+        </div>
+      </button>
+
+    </section>
+
+    <!-- Bottom Navigation Strip (No Boys/Girls Scoreboard — Clean Controls Only) -->
+    <section class="bg-[#110c3d]/95 border border-indigo-500/40 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <button onclick="prevCard()"
+        class="px-5 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 border border-indigo-400/40 font-black text-sm md:text-base transition">
+        ⬅ Previous Card
+      </button>
+
+      <div class="text-center text-xs md:text-sm font-bold text-indigo-200">
+        💡 <span class="text-amber-300 font-black">Smart-Board Shortcuts:</span> Press <span class="px-1.5 py-0.5 rounded bg-indigo-950 border border-indigo-500/50 text-white">1</span> <span class="px-1.5 py-0.5 rounded bg-indigo-950 border border-indigo-500/50 text-white">2</span> <span class="px-1.5 py-0.5 rounded bg-indigo-950 border border-indigo-500/50 text-white">3</span> <span class="px-1.5 py-0.5 rounded bg-indigo-950 border border-indigo-500/50 text-white">4</span> to sort • <span class="px-1.5 py-0.5 rounded bg-indigo-950 border border-indigo-500/50 text-white">Enter</span> for Next Card
+      </div>
+
+      <button id="btn-next-card" onclick="nextCard()"
+        class="px-7 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm md:text-base shadow-lg transition">
+        Next Card ➔
+      </button>
+    </section>
+
+  </main>
+  </div><!-- End #teacher-board-app -->
+
+  <!-- ==================== LIVE CLASSROOM QR & LEADERBOARD MODAL ==================== -->
+  <div id="live-qr-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 md:p-6">
+    <div class="bg-[#100b3b] border-2 border-amber-400 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="bg-[#090624] px-6 py-4 border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-black text-amber-400">
+            📱 Live Student Phone Participation & Leaderboard
+          </h2>
+          <p class="text-xs md:text-sm text-indigo-200 font-bold">
+            Students scan the QR code on their phone, enter their name, and tap answers live!
+          </p>
+        </div>
+        <button onclick="closeLiveClassroomModal()"
+          class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black text-sm transition">
+          Back to Board ✕
+        </button>
+      </div>
+
+      <!-- Modal Split Content: QR Code (Left) + Connected Students & Leaderboard (Right) -->
+      <div class="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- QR & Room Info (5 cols) -->
+        <div class="lg:col-span-5 bg-[#090624] border border-indigo-500/40 rounded-2xl p-5 flex flex-col items-center text-center">
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-black text-xs uppercase mb-3">
+            Scan with Phone Camera
+          </span>
+
+          <div id="qrcode-box" class="bg-white p-4 rounded-2xl shadow-xl border-4 border-amber-400 mb-3 min-h-[212px] min-w-[212px] flex items-center justify-center">
+            <span class="text-slate-900 font-black text-sm">Generating Room QR...</span>
+          </div>
+
+          <div id="qr-url-warning" class="hidden w-full bg-rose-950/90 border border-rose-400 rounded-xl p-2.5 mb-2.5 text-left">
+            <p class="text-[11px] font-black text-rose-200 leading-snug">
+              ⚠️ You are viewing this inside a private preview frame. Phones cannot open <code class="text-amber-300">about:srcdoc</code> links. Download this HTML file, drop it onto <a href="https://app.netlify.com/drop" target="_blank" class="underline text-amber-300">app.netlify.com/drop</a> (free, 5 sec, no login needed), and paste that link below!
+            </p>
+          </div>
+
+          <div class="w-full bg-[#140e47] border border-amber-400/50 rounded-xl p-3 mb-2">
+            <span class="text-[11px] font-bold text-indigo-200 uppercase block">Classroom Room Code</span>
+            <span id="modal-room-code" class="text-3xl font-black tracking-widest text-amber-300">...</span>
+          </div>
+
+          <p id="live-host-status" class="text-xs font-bold text-sky-300 mb-2">
+            Initializing live classroom room...
+          </p>
+
+          <div class="w-full text-left bg-[#140e47]/70 rounded-xl p-2.5 border border-indigo-500/30">
+            <span class="text-[10px] font-black text-indigo-300 uppercase block mb-1">Hosted App Link (Editable — Regenerates QR):</span>
+            <div class="flex items-center gap-1.5">
+              <input id="live-join-url-input" type="text" oninput="regenerateQrFromCustomBase()"
+                class="w-full bg-[#080521] px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-indigo-100 border border-indigo-500/40 outline-none focus:border-amber-400" />
+              <button onclick="copyJoinLink()" id="btn-copy-link"
+                class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0">
+                Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Student Leaderboard & Current Card Status (7 cols) -->
+        <div class="lg:col-span-7 bg-[#090624] border border-indigo-500/40 rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between border-b border-indigo-500/30 pb-3 mb-3">
+            <h3 class="text-lg font-black text-amber-300">
+              🏆 Connected Students (<span id="modal-student-count">0</span>)
+            </h3>
+            <span class="text-xs font-bold text-indigo-200">
+              Live Auto-Graded • Instant Phone Feedback
+            </span>
+          </div>
+
+          <div id="live-leaderboard-list" class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+            <div class="text-center py-10 text-indigo-300 font-bold text-sm">
+              Waiting for students to scan the QR code and enter their name...
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CARD BANK MANAGER MODAL ==================== -->
+  <div id="card-manager-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 md:p-6">
+    <div class="bg-[#100b3b] border-2 border-amber-400 rounded-3xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="bg-[#090624] px-6 py-4 border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-black text-amber-400">
+            📝 National Income Card Bank Manager
+          </h2>
+          <p class="text-xs md:text-sm text-indigo-200 font-bold">
+            Add, edit, or delete custom classification cards. Saved permanently in browser storage + JSON Export/Import.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportDeckJson()"
+            class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs md:text-sm transition">
+            ⬇ Export Deck (JSON)
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs md:text-sm cursor-pointer transition">
+            ⬆ Import JSON
+            <input type="file" accept=".json" onchange="importDeckJson(event)" class="hidden" />
+          </label>
+          <button onclick="closeCardManager()"
+            class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black text-sm transition">
+            Close ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Split Body: Add/Edit Form (Left) + Existing Deck List (Right) -->
+      <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Form (5 cols) -->
+        <div class="lg:col-span-5 bg-[#090624] border border-indigo-500/40 rounded-2xl p-4 h-fit">
+          <div class="flex items-center justify-between mb-3">
+            <h3 id="card-form-heading" class="text-lg font-black text-emerald-400">
+              ➕ Add New Transaction Card
+            </h3>
+            <button id="btn-cancel-card-edit" onclick="resetCardForm()" class="hidden text-xs font-black text-amber-300 underline">
+              Cancel Edit
+            </button>
+          </div>
+
+          <form id="ni-card-form" onsubmit="handleSaveCard(event)" class="space-y-3.5">
+            <input type="hidden" id="edit-card-id" value="" />
+
+            <div>
+              <label class="block text-xs font-black text-indigo-200 uppercase mb-1">
+                Transaction / Item Statement *
+              </label>
+              <textarea id="input-card-statement" rows="3" required
+                placeholder="e.g., Salary paid to an Indian engineer working in the WHO office in New Delhi"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#140e47] border border-indigo-400/50 text-white font-bold text-sm focus:border-amber-400 outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-black text-indigo-200 uppercase mb-1">
+                Topic Tag *
+              </label>
+              <select id="input-card-topic"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#140e47] border border-indigo-400/50 text-indigo-100 font-black text-sm">
+                <option value="DOMESTIC_VS_NATIONAL">Domestic Territory vs. Normal Resident (NFIA)</option>
+                <option value="FACTOR_VS_TRANSFER">Factor Income vs. Transfer Income</option>
+                <option value="SECOND_HAND_INTERMEDIATE">Second-Hand, Intermediate & Final Goods</option>
+                <option value="CUSTOM">Custom / Exam Special</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-black text-indigo-200 uppercase mb-1">
+                Correct Classification Bucket *
+              </label>
+              <select id="input-card-category"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#140e47] border border-indigo-400/50 text-amber-300 font-black text-sm">
+                <option value="BOTH">1. Included in BOTH (Domestic & National Income)</option>
+                <option value="EXCLUDED">2. EXCLUDED from Both</option>
+                <option value="DOMESTIC_ONLY">3. Included in DOMESTIC Income Only (NDPfc)</option>
+                <option value="NATIONAL_ONLY">4. Included in NATIONAL Income Only (NNPfc / NFIA)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-black text-indigo-200 uppercase mb-1">
+                NCERT Reasoning / Explanation *
+              </label>
+              <textarea id="input-card-reason" rows="3" required
+                placeholder="Explain exact CBSE Class 12 NCERT logic (e.g., Factor vs Transfer, Domestic Territory vs Normal Resident)..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#140e47] border border-indigo-400/50 text-white font-bold text-sm focus:border-amber-400 outline-none"></textarea>
+            </div>
+
+            <button type="submit" id="btn-submit-card"
+              class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-base shadow-lg transition">
+              💾 Save Card to Deck
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Existing Deck List (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col bg-[#090624] border border-indigo-500/40 rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-black text-amber-300">
+              📚 Active Card Deck (<span id="modal-total-cards">25</span> Cards)
+            </h3>
+            <button onclick="resetToDefaultDeck()"
+              class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-xs font-black text-rose-200 transition">
+              Reset to Default NCERT Deck
+            </button>
+          </div>
+
+          <div id="manager-cards-list" class="flex-1 space-y-2.5 overflow-y-auto max-h-[540px] pr-1">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO SYNTHESIZER (Offline Sound Effects)
+    // =========================================================================
+    let soundOn = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, type, dur, delay = 0, vol = 0.22) {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      click: () => playTone(560, 'sine', 0.11, 0, 0.16),
+      correct: () => {
+        playTone(523.25, 'triangle', 0.16, 0, 0.24);
+        playTone(659.25, 'triangle', 0.16, 0.10, 0.24);
+        playTone(783.99, 'triangle', 0.22, 0.20, 0.24);
+        playTone(1046.50, 'sine', 0.42, 0.30, 0.28);
+      },
+      wrong: () => {
+        playTone(190, 'sawtooth', 0.26, 0, 0.24);
+        playTone(142, 'sawtooth', 0.42, 0.20, 0.24);
+      },
+      shuffle: () => {
+        playTone(600, 'sine', 0.10, 0, 0.18);
+        playTone(900, 'sine', 0.20, 0.10, 0.18);
+      },
+      tick: () => playTone(920, 'sine', 0.05, 0, 0.08)
+    };
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-icon').textContent = soundOn ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundOn ? 'SFX ON' : 'MUTED';
+      if (soundOn) sfx.click();
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // 2. DEFAULT CBSE CLASS 12 & CUET NATIONAL INCOME CARD DECK (25 ITEMS)
+    // =========================================================================
+    const NI_STORAGE_KEY = 'pcc_national_income_sorter_cards_v1';
+
+    const TOPIC_LABELS = {
+      DOMESTIC_VS_NATIONAL: "Domestic Territory vs. Normal Resident (NFIA)",
+      FACTOR_VS_TRANSFER: "Factor Income vs. Transfer Income",
+      SECOND_HAND_INTERMEDIATE: "Second-Hand, Intermediate & Final Goods",
+      CUSTOM: "Custom / Exam Special"
+    };
+
+    const BUCKET_LABELS = {
+      BOTH: "Included in BOTH (Domestic & National)",
+      EXCLUDED: "EXCLUDED from Both",
+      DOMESTIC_ONLY: "DOMESTIC Income Only (NDPfc)",
+      NATIONAL_ONLY: "NATIONAL Income Only (NNPfc / NFIA)"
+    };
+
+    const DEFAULT_CARDS = [
+      {
+        id: 'ni-def-1',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Brokerage or commission paid to an agent on the sale of a second-hand car",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: While the value of the second-hand car is excluded (already counted when new), brokerage is a fresh productive factor service rendered during the current year."
+      },
+      {
+        id: 'ni-def-2',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Sale proceeds from selling an old second-hand residential flat",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: The value of the flat was already accounted for in the year of its original construction. Including it again causes Double Counting."
+      },
+      {
+        id: 'ni-def-3',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Imputed rent of owner-occupied houses",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: Owner-occupied houses provide housing services equivalent to rented houses; imputed rental value is included under Operating Surplus / Mixed Income."
+      },
+      {
+        id: 'ni-def-4',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Old-age pension and scholarships given by the Government to students",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: These are unilateral Transfer Payments made without any corresponding production of goods or factor services in return."
+      },
+      {
+        id: 'ni-def-5',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Retirement pension received by a retired government employee",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: Unlike old-age pension (transfer), retirement pension is a deferred wage for past productive factor services and forms part of Compensation of Employees (COE)."
+      },
+      {
+        id: 'ni-def-6',
+        isCustom: false,
+        topic: 'DOMESTIC_VS_NATIONAL',
+        statement: "Profits earned by a branch of State Bank of India (SBI) located in London",
+        category: "NATIONAL_ONLY",
+        reason: "NATIONAL INCOME ONLY: SBI is a normal resident of India, so its London branch's profit is Factor Income from Abroad (+NFIA), NOT inside India's domestic territory."
+      },
+      {
+        id: 'ni-def-7',
+        isCustom: false,
+        topic: 'DOMESTIC_VS_NATIONAL',
+        statement: "Salary paid to an Indian citizen working in the Japanese Embassy in New Delhi",
+        category: "NATIONAL_ONLY",
+        reason: "NATIONAL INCOME ONLY: Foreign embassies in New Delhi are part of Japan's domestic territory (excluded from India's Domestic Income), but included in India's National Income as the worker is a normal resident of India."
+      },
+      {
+        id: 'ni-def-8',
+        isCustom: false,
+        topic: 'DOMESTIC_VS_NATIONAL',
+        statement: "Profits earned by a foreign bank (e.g., HSBC) branch operating in Mumbai",
+        category: "DOMESTIC_ONLY",
+        reason: "DOMESTIC INCOME ONLY: The branch operates within India's domestic territory (included in NDPfc), but profits belong to a non-resident bank (subtracted via NFIA from National Income)."
+      },
+      {
+        id: 'ni-def-9',
+        isCustom: false,
+        topic: 'DOMESTIC_VS_NATIONAL',
+        statement: "Salary paid to a local Russian staff member working in the Indian Embassy in Moscow",
+        category: "DOMESTIC_ONLY",
+        reason: "DOMESTIC INCOME ONLY: The Indian Embassy in Moscow is part of India's domestic territory (included in Domestic Income), but the Russian employee is a non-resident (excluded from India's National Income)."
+      },
+      {
+        id: 'ni-def-10',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Free medical facilities and rent-free accommodation provided by an employer",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: These are wages and salaries in kind and form an integral part of Compensation of Employees (COE)."
+      },
+      {
+        id: 'ni-def-11',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Expenditure on routine repair and maintenance of an office building by a firm",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: Routine repair and maintenance expenditure is an Intermediate Consumption cost, already embedded in the value of final output."
+      },
+      {
+        id: 'ni-def-12',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Purchase of new machinery by a factory for production",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: New machinery is a final capital good (Gross Fixed Capital Formation) used for further production, not meant for resale."
+      },
+      {
+        id: 'ni-def-13',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Windfall gains from lotteries or horse racing",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: Windfall gains do not contribute to any current flow of goods and services in the economy."
+      },
+      {
+        id: 'ni-def-14',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Growing vegetables in a kitchen garden for self-consumption",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: As per CBSE NCERT, non-marketed kitchen garden produce is excluded because it is extremely difficult to reliably estimate its market value."
+      },
+      {
+        id: 'ni-def-15',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Production of wheat by a farmer retained for self-consumption",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: Imputed value of self-consumed agricultural output is included because it is a productive activity whose market price is objectively measurable."
+      },
+      {
+        id: 'ni-def-16',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Domestic services rendered by a housewife / homemaker",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: Non-marketed household services rendered out of love and affection are non-economic activities whose market value cannot be objectively determined."
+      },
+      {
+        id: 'ni-def-17',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Payment of Corporate Tax by a business enterprise",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: Corporate tax is already a component of Corporate Profits (Operating Surplus); adding it separately would result in Double Counting."
+      },
+      {
+        id: 'ni-def-18',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Value of bonus shares received by existing shareholders of a company",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: Mere paper claims or financial transactions do not generate any new flow of goods or services."
+      },
+      {
+        id: 'ni-def-19',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Net addition to stock (inventory) during the financial year",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: Change in stock (Closing Stock − Opening Stock) is part of Gross Domestic Capital Formation (Inventory Investment)."
+      },
+      {
+        id: 'ni-def-20',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Interest paid on a loan taken by a household to buy a car for personal use",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: The loan is taken for consumption purposes rather than productive investment, so interest is not a factor payment."
+      },
+      {
+        id: 'ni-def-21',
+        isCustom: false,
+        topic: 'FACTOR_VS_TRANSFER',
+        statement: "Interest paid on a loan taken by a firm for business expansion",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: Capital is deployed for productive purposes, making interest a valid Factor Payment under Operating Surplus."
+      },
+      {
+        id: 'ni-def-22',
+        isCustom: false,
+        topic: 'DOMESTIC_VS_NATIONAL',
+        statement: "Salary paid to a foreign technical consultant working in Bengaluru for 4 months",
+        category: "DOMESTIC_ONLY",
+        reason: "DOMESTIC INCOME ONLY: Since stay is under 1 year, the consultant is a non-resident; income is generated within India's domestic territory (Domestic Income) but excluded from National Income."
+      },
+      {
+        id: 'ni-def-23',
+        isCustom: false,
+        topic: 'DOMESTIC_VS_NATIONAL',
+        statement: "Remittances sent by an NRI working in Dubai to his family in Kerala",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: Unilateral remittances from abroad are Transfer Incomes, not Factor Income from Abroad."
+      },
+      {
+        id: 'ni-def-24',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Construction of a new government school building",
+        category: "BOTH",
+        reason: "INCLUDED IN BOTH: It represents Government Final Capital Expenditure contributing directly to asset creation and current output."
+      },
+      {
+        id: 'ni-def-25',
+        isCustom: false,
+        topic: 'SECOND_HAND_INTERMEDIATE',
+        statement: "Purchase of uniforms for nurses by a hospital",
+        category: "EXCLUDED",
+        reason: "EXCLUDED FROM BOTH: Uniforms provided by an employer for duty are Intermediate Consumption of the hospital, already included in the value of medical services."
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & STORAGE MANAGEMENT
+    // =========================================================================
+    let allCards = [];
+    let playDeck = [];
+    let currentCardIndex = 0;
+    let activeFilter = 'ALL';
+    let isMistakeReviewMode = false;
+
+    let cardAnswered = false;
+    let reviewedCount = 0;
+    let correctCount = 0;
+    let currentStreak = 0;
+    let missedCardIds = new Set();
+
+    let blitzMode = false;
+    let blitzSecondsLeft = 60;
+    let blitzTimerHandle = null;
+
+    function loadCardsFromStorage() {
+      try {
+        const raw = localStorage.getItem(NI_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            allCards = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      allCards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+    }
+
+    function saveCardsToStorage() {
+      try {
+        localStorage.setItem(NI_STORAGE_KEY, JSON.stringify(allCards));
+      } catch (e) {}
+      document.getElementById('header-total-cards').textContent = allCards.length;
+    }
+
+    function buildPlayDeck() {
+      isMistakeReviewMode = false;
+      if (activeFilter === 'ALL') {
+        playDeck = [...allCards];
+      } else if (activeFilter === 'CUSTOM') {
+        const customOnly = allCards.filter(c => c.isCustom);
+        if (customOnly.length === 0) {
+          activeFilter = 'ALL';
+          document.getElementById('topic-filter-select').value = 'ALL';
+          playDeck = [...allCards];
+        } else {
+          playDeck = customOnly;
+        }
+      } else {
+        const filtered = allCards.filter(c => c.topic === activeFilter);
+        playDeck = filtered.length > 0 ? filtered : [...allCards];
+      }
+      currentCardIndex = 0;
+    }
+
+    function changeCategoryFilter(val) {
+      sfx.click();
+      activeFilter = val;
+      resetSession();
+    }
+
+    function shuffleCurrentDeck() {
+      sfx.shuffle();
+      for (let i = playDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [playDeck[i], playDeck[j]] = [playDeck[j], playDeck[i]];
+      }
+      currentCardIndex = 0;
+      renderCurrentCard();
+    }
+
+    // =========================================================================
+    // 4. CORE CARD RENDERING & CLASSIFICATION LOGIC
+    // =========================================================================
+    function renderCurrentCard() {
+      if (playDeck.length === 0) buildPlayDeck();
+      if (currentCardIndex >= playDeck.length) currentCardIndex = 0;
+      if (currentCardIndex < 0) currentCardIndex = playDeck.length - 1;
+
+      cardAnswered = false;
+      const card = playDeck[currentCardIndex];
+
+      document.getElementById('stat-progress').textContent = `${currentCardIndex + 1} / ${playDeck.length}`;
+      document.getElementById('card-topic-badge').textContent = TOPIC_LABELS[card.topic] || 'National Income Treatment';
+      document.getElementById('card-statement-text').textContent = card.statement;
+
+      const customBadge = document.getElementById('card-custom-badge');
+      if (card.isCustom) customBadge.classList.remove('hidden');
+      else customBadge.classList.add('hidden');
+
+      const mistakeBadge = document.getElementById('card-mistake-badge');
+      if (isMistakeReviewMode) mistakeBadge.classList.remove('hidden');
+      else mistakeBadge.classList.add('hidden');
+
+      document.getElementById('round-summary-panel').classList.add('hidden');
+      document.getElementById('ncert-feedback-banner').classList.add('hidden');
+
+      const stage = document.getElementById('flashcard-stage');
+      stage.classList.remove('animate-shake', 'border-emerald-400', 'border-rose-500');
+      stage.classList.add('border-amber-400/85');
+
+      ['BOTH', 'EXCLUDED', 'DOMESTIC_ONLY', 'NATIONAL_ONLY'].forEach(cat => {
+        const btn = document.getElementById(`bucket-${cat}`);
+        btn.disabled = false;
+        btn.classList.remove('opacity-35', 'ring-4', 'ring-white');
+      });
+
+      // Sync current card to any connected student phones
+      broadcastCardToStudents();
+    }
+
+    function submitClassification(chosenCategory) {
+      if (cardAnswered) return;
+      cardAnswered = true;
+      reviewedCount++;
+
+      const card = playDeck[currentCardIndex];
+      const isCorrect = chosenCategory === card.category;
+
+      const stage = document.getElementById('flashcard-stage');
+      const banner = document.getElementById('ncert-feedback-banner');
+      const verdictEl = document.getElementById('feedback-verdict-title');
+      const bucketPill = document.getElementById('feedback-bucket-pill');
+      const reasonEl = document.getElementById('feedback-ncert-reason');
+
+      banner.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-400', 'bg-rose-950/90', 'border-rose-400');
+
+      if (isCorrect) {
+        correctCount++;
+        currentStreak++;
+        missedCardIds.delete(card.id);
+        sfx.correct();
+
+        stage.classList.remove('border-amber-400/85');
+        stage.classList.add('border-emerald-400');
+
+        banner.classList.add('bg-emerald-950/90', 'border-emerald-400');
+        verdictEl.textContent = "✅ CORRECT CLASSIFICATION!";
+        verdictEl.className = "text-lg md:text-xl font-black uppercase tracking-wide text-emerald-300";
+      } else {
+        currentStreak = 0;
+        missedCardIds.add(card.id);
+        sfx.wrong();
+
+        stage.classList.remove('border-amber-400/85');
+        stage.classList.add('border-rose-500', 'animate-shake');
+
+        banner.classList.add('bg-rose-950/90', 'border-rose-400');
+        verdictEl.textContent = "❌ INCORRECT — REVIEW THE NCERT RULE BELOW";
+        verdictEl.className = "text-lg md:text-xl font-black uppercase tracking-wide text-rose-300";
+      }
+
+      bucketPill.textContent = BUCKET_LABELS[card.category];
+      reasonEl.textContent = card.reason;
+
+      ['BOTH', 'EXCLUDED', 'DOMESTIC_ONLY', 'NATIONAL_ONLY'].forEach(cat => {
+        const btn = document.getElementById(`bucket-${cat}`);
+        if (cat === card.category) btn.classList.add('ring-4', 'ring-white');
+        else btn.classList.add('opacity-35');
+      });
+
+      updateSessionStats();
+    }
+
+    function updateSessionStats() {
+      document.getElementById('stat-reviewed').textContent = `${correctCount} / ${reviewedCount}`;
+      const acc = reviewedCount === 0 ? 0 : Math.round((correctCount / reviewedCount) * 100);
+      document.getElementById('stat-accuracy').textContent = `${acc}%`;
+      document.getElementById('stat-streak').textContent = currentStreak;
+
+      const mCount = missedCardIds.size;
+      const reviewBtn = document.getElementById('btn-review-mistakes');
+      document.getElementById('mistake-count').textContent = mCount;
+      if (mCount > 0) reviewBtn.classList.remove('hidden');
+      else reviewBtn.classList.add('hidden');
+    }
+
+    function nextCard() {
+      sfx.click();
+      if (currentCardIndex < playDeck.length - 1) {
+        currentCardIndex++;
+        renderCurrentCard();
+      } else {
+        showRoundCompleteSummary();
+      }
+    }
+
+    function prevCard() {
+      sfx.click();
+      currentCardIndex = (currentCardIndex - 1 + playDeck.length) % playDeck.length;
+      renderCurrentCard();
+    }
+
+    function showRoundCompleteSummary() {
+      sfx.correct();
+      const acc = reviewedCount === 0 ? 0 : Math.round((correctCount / reviewedCount) * 100);
+      document.getElementById('ncert-feedback-banner').classList.add('hidden');
+      document.getElementById('card-statement-text').textContent = "All Cards in Current Deck Reviewed!";
+      document.getElementById('round-summary-text').textContent =
+        `Session Score: ${correctCount} Correct out of ${reviewedCount} Attempts (${acc}% Accuracy).`;
+
+      const summaryMistakeBtn = document.getElementById('summary-review-mistakes-btn');
+      const mCount = missedCardIds.size;
+      document.getElementById('summary-mistake-count').textContent = mCount;
+      if (mCount > 0) summaryMistakeBtn.classList.remove('hidden');
+      else summaryMistakeBtn.classList.add('hidden');
+
+      document.getElementById('round-summary-panel').classList.remove('hidden');
+    }
+
+    function startMistakeReview() {
+      const missedList = allCards.filter(c => missedCardIds.has(c.id));
+      if (missedList.length === 0) return;
+      sfx.shuffle();
+      isMistakeReviewMode = true;
+      playDeck = missedList;
+      currentCardIndex = 0;
+      renderCurrentCard();
+    }
+
+    function resetSession() {
+      sfx.click();
+      reviewedCount = 0;
+      correctCount = 0;
+      currentStreak = 0;
+      missedCardIds.clear();
+      updateSessionStats();
+      buildPlayDeck();
+      if (blitzMode) {
+        blitzSecondsLeft = 60;
+        startBlitzTimer();
+      }
+      renderCurrentCard();
+    }
+
+    // =========================================================================
+    // 5. 60-SECOND RAPID BLITZ TIMER
+    // =========================================================================
+    function toggleBlitzMode() {
+      blitzMode = !blitzMode;
+      const btn = document.getElementById('btn-mode-toggle');
+      const pill = document.getElementById('blitz-timer-pill');
+
+      if (blitzMode) {
+        btn.textContent = "⚡ 60s Rapid Blitz (Active)";
+        btn.classList.replace('bg-indigo-700', 'bg-rose-700');
+        pill.classList.remove('hidden');
+        resetSession();
+      } else {
+        btn.textContent = "🎓 Teaching Mode (Untimed)";
+        btn.classList.replace('bg-rose-700', 'bg-indigo-700');
+        pill.classList.add('hidden');
+        clearInterval(blitzTimerHandle);
+      }
+    }
+
+    function startBlitzTimer() {
+      clearInterval(blitzTimerHandle);
+      const display = document.getElementById('blitz-timer-display');
+      display.textContent = `${blitzSecondsLeft}s`;
+
+      blitzTimerHandle = setInterval(() => {
+        blitzSecondsLeft--;
+        display.textContent = `${blitzSecondsLeft}s`;
+        if (blitzSecondsLeft <= 10 && blitzSecondsLeft > 0) sfx.tick();
+        if (blitzSecondsLeft <= 0) {
+          clearInterval(blitzTimerHandle);
+          ['BOTH', 'EXCLUDED', 'DOMESTIC_ONLY', 'NATIONAL_ONLY'].forEach(cat => {
+            document.getElementById(`bucket-${cat}`).disabled = true;
+          });
+          showRoundCompleteSummary();
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 6. SMART-BOARD KEYBOARD SHORTCUTS (1, 2, 3, 4 & Enter/Space)
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('card-manager-modal').classList.contains('hidden') === false) return;
+      if (document.getElementById('live-qr-modal').classList.contains('hidden') === false) return;
+      if (document.getElementById('teacher-board-app').classList.contains('hidden')) return;
+
+      if (e.key === '1') submitClassification('BOTH');
+      else if (e.key === '2') submitClassification('EXCLUDED');
+      else if (e.key === '3') submitClassification('DOMESTIC_ONLY');
+      else if (e.key === '4') submitClassification('NATIONAL_ONLY');
+      else if (e.key === 'Enter' || e.key === ' ') {
+        if (cardAnswered) {
+          e.preventDefault();
+          nextCard();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 7. CUSTOM CARD BANK MANAGER (ADD, EDIT, DELETE, EXPORT/IMPORT JSON)
+    // =========================================================================
+    function openCardManager() {
+      sfx.click();
+      resetCardForm();
+      renderManagerCardsList();
+      document.getElementById('card-manager-modal').classList.remove('hidden');
+    }
+
+    function closeCardManager() {
+      document.getElementById('card-manager-modal').classList.add('hidden');
+    }
+
+    function resetCardForm() {
+      document.getElementById('ni-card-form').reset();
+      document.getElementById('edit-card-id').value = '';
+      document.getElementById('card-form-heading').textContent = '➕ Add New Transaction Card';
+      document.getElementById('card-form-heading').className = 'text-lg font-black text-emerald-400';
+      document.getElementById('btn-submit-card').textContent = '💾 Save Card to Deck';
+      document.getElementById('btn-cancel-card-edit').classList.add('hidden');
+    }
+
+    function handleSaveCard(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-card-id').value;
+      const cardObj = {
+        id: editId || ('ni-cust-' + Date.now()),
+        isCustom: true,
+        topic: document.getElementById('input-card-topic').value,
+        statement: document.getElementById('input-card-statement').value.trim(),
+        category: document.getElementById('input-card-category').value,
+        reason: document.getElementById('input-card-reason').value.trim()
+      };
+
+      if (editId) {
+        const idx = allCards.findIndex(c => c.id === editId);
+        if (idx !== -1) allCards[idx] = cardObj;
+      } else {
+        allCards.unshift(cardObj);
+      }
+
+      saveCardsToStorage();
+      buildPlayDeck();
+      renderManagerCardsList();
+      renderCurrentCard();
+      resetCardForm();
+      sfx.correct();
+    }
+
+    function editCardById(id) {
+      const target = allCards.find(c => c.id === id);
+      if (!target) return;
+
+      document.getElementById('edit-card-id').value = target.id;
+      document.getElementById('input-card-statement').value = target.statement;
+      document.getElementById('input-card-topic').value = target.topic || 'CUSTOM';
+      document.getElementById('input-card-category').value = target.category;
+      document.getElementById('input-card-reason').value = target.reason;
+
+      document.getElementById('card-form-heading').textContent = '✏️ Editing Transaction Card';
+      document.getElementById('card-form-heading').className = 'text-lg font-black text-amber-300';
+      document.getElementById('btn-submit-card').textContent = '✅ Update Card';
+      document.getElementById('btn-cancel-card-edit').classList.remove('hidden');
+      sfx.click();
+    }
+
+    function deleteCardById(id) {
+      if (allCards.length <= 1) return;
+      allCards = allCards.filter(c => c.id !== id);
+      saveCardsToStorage();
+      buildPlayDeck();
+      renderManagerCardsList();
+      renderCurrentCard();
+      sfx.click();
+    }
+
+    function jumpToCard(id) {
+      activeFilter = 'ALL';
+      document.getElementById('topic-filter-select').value = 'ALL';
+      buildPlayDeck();
+      const idx = playDeck.findIndex(c => c.id === id);
+      if (idx !== -1) currentCardIndex = idx;
+      closeCardManager();
+      renderCurrentCard();
+      sfx.shuffle();
+    }
+
+    function resetToDefaultDeck() {
+      allCards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+      saveCardsToStorage();
+      buildPlayDeck();
+      renderManagerCardsList();
+      renderCurrentCard();
+      sfx.click();
+    }
+
+    function renderManagerCardsList() {
+      const listEl = document.getElementById('manager-cards-list');
+      document.getElementById('modal-total-cards').textContent = allCards.length;
+      listEl.innerHTML = '';
+
+      allCards.forEach((card, i) => {
+        const div = document.createElement('div');
+        div.className = "bg-[#140e47] border border-indigo-400/35 rounded-xl p-3 flex flex-col gap-1.5";
+        div.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-black text-amber-300">
+              #${i + 1} • ${BUCKET_LABELS[card.category]}
+              ${card.isCustom ? '<span class="ml-1.5 px-2 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px]">CUSTOM</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="jumpToCard('${card.id}')" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">
+                ▶ Show Now
+              </button>
+              <button onclick="editCardById('${card.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs">
+                Edit
+              </button>
+              <button onclick="deleteCardById('${card.id}')" class="px-2.5 py-1 rounded-lg bg-rose-800 hover:bg-rose-700 text-white font-bold text-xs">
+                Del
+              </button>
+            </div>
+          </div>
+          <p class="text-sm font-black text-white leading-snug">${escapeHtml(card.statement)}</p>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function exportDeckJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allCards, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "PCC_National_Income_Sorter_Deck.json");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importDeckJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (Array.isArray(imported) && imported.length > 0) {
+            allCards = imported.map((c, idx) => ({
+              id: c.id || ('ni-imp-' + Date.now() + '-' + idx),
+              isCustom: c.isCustom !== undefined ? c.isCustom : true,
+              topic: c.topic || 'CUSTOM',
+              statement: String(c.statement || ''),
+              category: ['BOTH', 'EXCLUDED', 'DOMESTIC_ONLY', 'NATIONAL_ONLY'].includes(c.category) ? c.category : 'BOTH',
+              reason: String(c.reason || '')
+            }));
+            saveCardsToStorage();
+            buildPlayDeck();
+            renderManagerCardsList();
+            renderCurrentCard();
+            sfx.correct();
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 8. LIVE STUDENT PHONE PARTICIPATION (QR + HTTPS REAL-TIME CLOUD RELAY)
+    //    Uses standard HTTPS pub/sub (ntfy.sh) so Jio/Airtel 4G/5G & school
+    //    firewalls NEVER block student connections like WebRTC/PeerJS does.
+    // =========================================================================
+    const RELAY_BASE = 'https://ntfy.sh';
+    let hostRoomCode = '';
+    let hostStreamController = null;
+    let hostHeartbeatTimer = null;
+    let connectedStudents = {}; // studentId -> { name, score, attempts, lastCardId, lastAnswer, lastCorrect, lastSeen }
+
+    let studentId = 'stu-' + Math.random().toString(36).slice(2, 9);
+    let studentName = '';
+    let studentRoomCode = '';
+    let studentStreamController = null;
+    let studentScore = 0;
+    let studentAttempts = 0;
+    let studentActiveCard = null;
+    let studentHasAnswered = false;
+    let studentOfflineDeck = [];
+    let studentOfflineIdx = 0;
+    let isStudentOfflineMode = false;
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'PCC';
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    async function publishRelayMessage(topic, payloadObj) {
+      try {
+        await fetch(`${RELAY_BASE}/${encodeURIComponent(topic)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify(payloadObj)
+        });
+      } catch (e) {}
+    }
+
+    function subscribeRelayStream(topic, onMessage, onConnected, onError) {
+      const controller = new AbortController();
+      (async () => {
+        try {
+          const res = await fetch(`${RELAY_BASE}/${encodeURIComponent(topic)}/json`, {
+            signal: controller.signal,
+            headers: { 'Accept': 'application/x-ndjson' }
+          });
+          if (!res.ok || !res.body) {
+            if (onError) onError();
+            return;
+          }
+          if (onConnected) onConnected();
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+            for (const line of lines) {
+              if (!line.trim()) continue;
+              try {
+                const wrapper = JSON.parse(line);
+                if (wrapper.event === 'message' && wrapper.message) {
+                  const data = JSON.parse(wrapper.message);
+                  onMessage(data);
+                }
+              } catch (err) {}
+            }
+          }
+        } catch (err) {
+          if (err.name !== 'AbortError' && onError) onError();
+        }
+      })();
+      return controller;
+    }
+
+    function renderQrForUrl(targetUrl) {
+      const qrBox = document.getElementById('qrcode-box');
+      qrBox.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrBox, {
+          text: targetUrl,
+          width: 196,
+          height: 196,
+          colorDark: "#090624",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      }
+    }
+
+    function regenerateQrFromCustomBase() {
+      const rawVal = document.getElementById('live-join-url-input').value.trim();
+      if (!rawVal) return;
+      const cleanBase = rawVal.split('?')[0].split('#')[0];
+      const fullJoinUrl = `${cleanBase}?join=${hostRoomCode}`;
+      renderQrForUrl(fullJoinUrl);
+    }
+
+    function initTeacherLiveHost() {
+      if (hostRoomCode) return;
+      hostRoomCode = generateRoomCode();
+      const hostInboxTopic = `pcc-ni-host-${hostRoomCode.toLowerCase()}`;
+
+      document.getElementById('modal-room-code').textContent = hostRoomCode;
+      document.getElementById('live-room-mini-code').textContent = `Room: ${hostRoomCode}`;
+
+      // Detect if opened inside an iframe/blob/file URL that external phones cannot reach
+      const rawHref = window.location.href;
+      const isNonPublicUrl = rawHref.startsWith('blob:') || rawHref.startsWith('file:') || rawHref.includes('srcdoc') || rawHref === 'about:blank';
+      if (isNonPublicUrl) {
+        document.getElementById('qr-url-warning').classList.remove('hidden');
+      }
+
+      const baseUrl = rawHref.split('?')[0].split('#')[0];
+      const joinUrl = `${baseUrl}?join=${hostRoomCode}`;
+      document.getElementById('live-join-url-input').value = joinUrl;
+      renderQrForUrl(joinUrl);
+
+      document.getElementById('live-host-status').textContent = "Connecting to live cloud classroom...";
+
+      hostStreamController = subscribeRelayStream(
+        hostInboxTopic,
+        (msg) => handleHostIncomingData(msg),
+        () => {
+          document.getElementById('live-host-status').textContent =
+            "✅ Live Cloud Room Active — Ready for all phones on Wi-Fi & 4G/5G!";
+          broadcastCardToStudents();
+        },
+        () => {
+          document.getElementById('live-host-status').textContent =
+            "⚠️ Reconnecting to live room... Check internet connection.";
+        }
+      );
+
+      // Periodic card sync pulse every 6s so newly joined phones immediately get current card
+      hostHeartbeatTimer = setInterval(() => {
+        if (Object.keys(connectedStudents).length > 0) {
+          broadcastCardToStudents(true);
+        }
+      }, 6000);
+    }
+
+    function handleHostIncomingData(msg) {
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'JOIN' && msg.studentId) {
+        const cleanName = String(msg.name || 'Student').trim().slice(0, 24) || 'Student';
+        const existing = connectedStudents[msg.studentId];
+        connectedStudents[msg.studentId] = {
+          name: cleanName,
+          score: existing ? existing.score : 0,
+          attempts: existing ? existing.attempts : 0,
+          lastCardId: existing ? existing.lastCardId : null,
+          lastAnswer: existing ? existing.lastAnswer : null,
+          lastCorrect: existing ? existing.lastCorrect : null,
+          lastSeen: Date.now()
+        };
+        if (!existing) sfx.shuffle();
+        updateLiveClassUI();
+        broadcastCardToStudents(true);
+      } else if (msg.type === 'ANSWER' && msg.studentId) {
+        const stu = connectedStudents[msg.studentId];
+        const currentCard = playDeck[currentCardIndex];
+        if (!stu || !currentCard) return;
+
+        // Prevent duplicate scoring on the same card
+        if (stu.lastCardId === currentCard.id) return;
+
+        const isRight = msg.choice === currentCard.category;
+        stu.attempts++;
+        if (isRight) stu.score++;
+        stu.lastCardId = currentCard.id;
+        stu.lastAnswer = msg.choice;
+        stu.lastCorrect = isRight;
+        stu.lastSeen = Date.now();
+
+        updateLiveClassUI();
+      }
+    }
+
+    function broadcastCardToStudents(isHeartbeat = false) {
+      if (!hostRoomCode) return;
+      const currentCard = playDeck[currentCardIndex];
+      if (!currentCard) return;
+
+      if (!isHeartbeat) {
+        Object.values(connectedStudents).forEach(stu => {
+          stu.lastCardId = null;
+          stu.lastAnswer = null;
+          stu.lastCorrect = null;
+        });
+        updateLiveClassUI();
+      }
+
+      const roomBroadcastTopic = `pcc-ni-room-${hostRoomCode.toLowerCase()}`;
+      publishRelayMessage(roomBroadcastTopic, {
+        type: 'CARD_SYNC',
+        index: currentCardIndex + 1,
+        total: playDeck.length,
+        card: currentCard,
+        bucketLabels: BUCKET_LABELS
+      });
+    }
+
+    function updateLiveClassUI() {
+      const students = Object.values(connectedStudents);
+      const totalStudents = students.length;
+      const currentCard = playDeck[currentCardIndex];
+
+      // Header pill
+      const pill = document.getElementById('header-live-students-pill');
+      const liveBtn = document.getElementById('btn-live-qr');
+      if (totalStudents > 0) {
+        pill.textContent = `${totalStudents} Online`;
+        pill.classList.remove('hidden');
+        liveBtn.classList.remove('animate-pulse');
+        document.getElementById('board-live-poll-bar').classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+        document.getElementById('board-live-poll-bar').classList.add('hidden');
+      }
+
+      document.getElementById('modal-student-count').textContent = totalStudents;
+
+      // Tally live answers for the current card
+      const counts = { BOTH: 0, EXCLUDED: 0, DOMESTIC_ONLY: 0, NATIONAL_ONLY: 0 };
+      let respondedCount = 0;
+
+      students.forEach(s => {
+        if (currentCard && s.lastCardId === currentCard.id && s.lastAnswer) {
+          respondedCount++;
+          if (counts[s.lastAnswer] !== undefined) counts[s.lastAnswer]++;
+        }
+      });
+
+      document.getElementById('live-response-count').textContent = `${respondedCount} / ${totalStudents}`;
+      document.getElementById('poll-cnt-BOTH').textContent = counts.BOTH;
+      document.getElementById('poll-cnt-EXCLUDED').textContent = counts.EXCLUDED;
+      document.getElementById('poll-cnt-DOMESTIC_ONLY').textContent = counts.DOMESTIC_ONLY;
+      document.getElementById('poll-cnt-NATIONAL_ONLY').textContent = counts.NATIONAL_ONLY;
+
+      // Render Leaderboard inside Modal
+      const listEl = document.getElementById('live-leaderboard-list');
+      if (totalStudents === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 text-indigo-300 font-bold text-sm">
+            Waiting for students to scan the QR code and enter their name...
+          </div>`;
+        return;
+      }
+
+      const sorted = [...students].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+      listEl.innerHTML = sorted.map((s, idx) => {
+        let statusBadge = `<span class="px-2.5 py-0.5 rounded bg-indigo-900 text-indigo-200 text-xs font-bold">Thinking...</span>`;
+        if (currentCard && s.lastCardId === currentCard.id) {
+          statusBadge = s.lastCorrect
+            ? `<span class="px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-black">✅ Correct</span>`
+            : `<span class="px-2.5 py-0.5 rounded bg-rose-500/20 border border-rose-400 text-rose-300 text-xs font-black">❌ Wrong</span>`;
+        }
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+          <div class="bg-[#140e47] border border-indigo-400/35 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="font-black text-amber-300 text-sm w-7">${medal}</span>
+              <span class="font-black text-white text-sm md:text-base">${escapeHtml(s.name)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              ${statusBadge}
+              <span class="px-3 py-1 rounded-lg bg-[#080521] border border-amber-400/50 text-amber-300 font-black text-xs md:text-sm">
+                ${s.score} / ${s.attempts}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function openLiveClassroomModal() {
+      sfx.click();
+      initTeacherLiveHost();
+      updateLiveClassUI();
+      document.getElementById('live-qr-modal').classList.remove('hidden');
+    }
+
+    function closeLiveClassroomModal() {
+      document.getElementById('live-qr-modal').classList.add('hidden');
+    }
+
+    function copyJoinLink() {
+      const input = document.getElementById('live-join-url-input');
+      let val = input.value.trim();
+      if (val && !val.includes('?join=')) {
+        val = `${val.split('?')[0]}?join=${hostRoomCode}`;
+        input.value = val;
+      }
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        const btn = document.getElementById('btn-copy-link');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+      } catch (e) {}
+    }
+
+    // ----------------- STUDENT PHONE CLIENT LOGIC -----------------
+    function initStudentPhoneMode(prefillCode) {
+      document.getElementById('teacher-board-app').classList.add('hidden');
+      document.getElementById('student-phone-app').classList.remove('hidden');
+      if (prefillCode) {
+        document.getElementById('stu-room-input').value = prefillCode.toUpperCase();
+      }
+    }
+
+    async function connectStudentToRoom(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('stu-name-input').value.trim();
+      const codeVal = document.getElementById('stu-room-input').value.trim().toUpperCase();
+      if (!nameVal || !codeVal) return;
+
+      studentName = nameVal;
+      studentRoomCode = codeVal;
+      const statusEl = document.getElementById('stu-connect-status');
+      const joinBtn = document.getElementById('stu-join-btn');
+      const fallbackBtn = document.getElementById('stu-solo-fallback-btn');
+
+      statusEl.textContent = "Joining classroom...";
+      joinBtn.disabled = true;
+
+      if (studentStreamController) {
+        try { studentStreamController.abort(); } catch (err) {}
+      }
+
+      const roomBroadcastTopic = `pcc-ni-room-${codeVal.toLowerCase()}`;
+      const hostInboxTopic = `pcc-ni-host-${codeVal.toLowerCase()}`;
+
+      studentStreamController = subscribeRelayStream(
+        roomBroadcastTopic,
+        (msg) => handleStudentIncomingData(msg),
+        async () => {
+          isStudentOfflineMode = false;
+          document.getElementById('stu-join-screen').classList.add('hidden');
+          document.getElementById('stu-play-screen').classList.remove('hidden');
+          document.getElementById('stu-score-badge').classList.remove('hidden');
+          document.getElementById('stu-player-tag').textContent = `👤 ${studentName}`;
+          sfx.correct();
+
+          // Announce student join to teacher's smart board
+          await publishRelayMessage(hostInboxTopic, {
+            type: 'JOIN',
+            studentId: studentId,
+            name: studentName
+          });
+        },
+        () => {
+          statusEl.textContent = "⚠️ Could not reach live room. Check internet or tap Practice Mode below!";
+          joinBtn.disabled = false;
+          fallbackBtn.classList.remove('hidden');
+        }
+      );
+    }
+
+    function startStudentOfflinePractice() {
+      const nameVal = document.getElementById('stu-name-input').value.trim() || 'Student';
+      studentName = nameVal;
+      isStudentOfflineMode = true;
+      studentOfflineDeck = [...DEFAULT_CARDS];
+      studentOfflineIdx = 0;
+      studentScore = 0;
+      studentAttempts = 0;
+
+      document.getElementById('stu-join-screen').classList.add('hidden');
+      document.getElementById('stu-play-screen').classList.remove('hidden');
+      document.getElementById('stu-score-badge').classList.remove('hidden');
+      document.getElementById('stu-player-tag').textContent = `👤 ${studentName} (Solo)`;
+
+      loadNextOfflineStudentCard();
+    }
+
+    function loadNextOfflineStudentCard() {
+      if (studentOfflineIdx >= studentOfflineDeck.length) studentOfflineIdx = 0;
+      const card = studentOfflineDeck[studentOfflineIdx];
+      handleStudentIncomingData({
+        type: 'CARD_SYNC',
+        index: studentOfflineIdx + 1,
+        total: studentOfflineDeck.length,
+        card: card
+      });
+    }
+
+    function handleStudentIncomingData(msg) {
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'CARD_SYNC' && msg.card) {
+        // Ignore duplicate heartbeat if same card is already displayed
+        if (studentActiveCard && studentActiveCard.id === msg.card.id) return;
+
+        studentActiveCard = msg.card;
+        studentHasAnswered = false;
+
+        document.getElementById('stu-q-counter').textContent = `Card ${msg.index} of ${msg.total}`;
+        document.getElementById('stu-topic-tag').textContent = TOPIC_LABELS[msg.card.topic] || 'Transaction Item';
+        document.getElementById('stu-statement-text').textContent = msg.card.statement;
+
+        // Reset result banner & re-enable 4 buttons
+        document.getElementById('stu-result-banner').classList.add('hidden');
+        const cardBox = document.getElementById('stu-card-box');
+        cardBox.classList.remove('border-emerald-400', 'border-rose-500', 'animate-shake');
+        cardBox.classList.add('border-amber-400/80');
+
+        ['BOTH', 'EXCLUDED', 'DOMESTIC_ONLY', 'NATIONAL_ONLY'].forEach(key => {
+          const btn = document.getElementById(`stu-btn-${key}`);
+          btn.disabled = false;
+          btn.classList.remove('opacity-35', 'ring-4', 'ring-white', 'ring-emerald-300');
+        });
+      }
+    }
+
+    function sendStudentAnswer(choice) {
+      if (!studentActiveCard || studentHasAnswered) return;
+      studentHasAnswered = true;
+
+      // Dim unselected buttons immediately for responsive mobile feel
+      ['BOTH', 'EXCLUDED', 'DOMESTIC_ONLY', 'NATIONAL_ONLY'].forEach(key => {
+        const btn = document.getElementById(`stu-btn-${key}`);
+        btn.disabled = true;
+        if (key === choice) btn.classList.add('ring-4', 'ring-white');
+        else btn.classList.add('opacity-35');
+      });
+
+      const isRight = choice === studentActiveCard.category;
+      studentAttempts++;
+      if (isRight) studentScore++;
+
+      // Show instant Correct / Incorrect feedback + NCERT reasoning immediately on student's phone
+      showStudentResult(
+        isRight,
+        BUCKET_LABELS[studentActiveCard.category],
+        studentActiveCard.reason,
+        studentActiveCard.category,
+        studentScore,
+        studentAttempts
+      );
+
+      if (!isStudentOfflineMode && studentRoomCode) {
+        const hostInboxTopic = `pcc-ni-host-${studentRoomCode.toLowerCase()}`;
+        publishRelayMessage(hostInboxTopic, {
+          type: 'ANSWER',
+          studentId: studentId,
+          name: studentName,
+          cardId: studentActiveCard.id,
+          choice: choice
+        });
+      } else if (isStudentOfflineMode) {
+        setTimeout(() => {
+          studentOfflineIdx++;
+          loadNextOfflineStudentCard();
+        }, 2600);
+      }
+    }
+
+    function showStudentResult(isCorrect, bucketLabel, reason, correctCategory, score, attempts) {
+      studentScore = score;
+      studentAttempts = attempts;
+      document.getElementById('stu-score-val').textContent = `${score} / ${attempts}`;
+
+      const cardBox = document.getElementById('stu-card-box');
+      const banner = document.getElementById('stu-result-banner');
+      const headline = document.getElementById('stu-result-headline');
+      const catEl = document.getElementById('stu-result-correct-cat');
+      const reasonEl = document.getElementById('stu-result-reason');
+
+      banner.classList.remove('hidden', 'bg-emerald-950', 'border-emerald-400', 'bg-rose-950', 'border-rose-400');
+      cardBox.classList.remove('border-amber-400/80');
+
+      if (isCorrect) {
+        sfx.correct();
+        cardBox.classList.add('border-emerald-400');
+        banner.classList.add('bg-emerald-950', 'border-emerald-400');
+        headline.textContent = "✅ CORRECT!";
+        headline.className = "text-2xl font-black uppercase tracking-wide text-emerald-300 mb-1";
+      } else {
+        sfx.wrong();
+        cardBox.classList.add('border-rose-500', 'animate-shake');
+        banner.classList.add('bg-rose-950', 'border-rose-400');
+        headline.textContent = "❌ INCORRECT!";
+        headline.className = "text-2xl font-black uppercase tracking-wide text-rose-300 mb-1";
+      }
+
+      // Highlight the true correct button on phone
+      ['BOTH', 'EXCLUDED', 'DOMESTIC_ONLY', 'NATIONAL_ONLY'].forEach(key => {
+        const btn = document.getElementById(`stu-btn-${key}`);
+        if (key === correctCategory) {
+          btn.classList.remove('opacity-35');
+          btn.classList.add('ring-4', 'ring-emerald-300');
+        }
+      });
+
+      catEl.textContent = `Answer: ${bucketLabel}`;
+      reasonEl.textContent = reason;
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE ON PAGE LOAD (DETECT TEACHER BOARD VS. STUDENT PHONE)
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const joinCode = urlParams.get('join');
+
+      if (joinCode) {
+        // Student scanned QR code on their phone
+        initStudentPhoneMode(joinCode);
+      } else {
+        // Teacher smart-board view
+        loadCardsFromStorage();
+        document.getElementById('header-total-cards').textContent = allCards.length;
+        buildPlayDeck();
+        renderCurrentCard();
+      }
+    });
+  </script>
+</body>
+</html>
